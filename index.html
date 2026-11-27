@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VEYRA</title>
+<style>
+:root{--bg:#0c0b10;--surf:#16141d;--surf2:#201d2b;--tx:#f3f1f8;--mut:#8d88a0;--acc:#a855f7;--acc2:#7c3aed;--ok:#34d399;--bd:#2a2638;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="light"]{--bg:#f6f4fb;--surf:#fff;--surf2:#ece8f6;--tx:#1a1625;--mut:#6c6680;--bd:#ddd6ee;color-scheme:light}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--tx);background:var(--surf2);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;width:100%;outline:0;margin-bottom:8px}
+input:focus,textarea:focus{border-color:var(--acc)}
+#app{height:100%;max-width:520px;margin:auto;position:relative}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.hide{display:none!important}
+.logo{font-weight:800;letter-spacing:.32em;color:var(--acc);text-shadow:0 0 28px var(--acc);font-size:36px}
+#splash{align-items:center;justify-content:center;z-index:9;transition:opacity .6s}
+#auth{justify-content:center;padding:28px;gap:4px;z-index:8}
+.sub{color:var(--mut);margin-bottom:14px}.err{color:#f87171;font-size:13px;min-height:18px}
+.btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:14px;padding:12px;font-weight:600;width:100%;margin-bottom:8px}
+.btn.g{background:var(--surf2);color:var(--tx)}.link{color:var(--acc);font-size:13px;text-align:center;padding:6px}
+header{padding:14px 18px 8px;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
+.body{flex:1;overflow-y:auto;padding:4px 14px 12px}.pad{padding:0 14px}
+nav{display:flex;background:var(--surf);border-top:1px solid var(--bd)}
+nav button{flex:1;padding:12px 0;color:var(--mut);font-size:12px}nav button.on{color:var(--acc)}
+.badge{background:var(--acc);color:#fff;border-radius:99px;font-size:11px;padding:2px 8px;font-weight:700}
+.row{display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;cursor:pointer}.row:hover{background:var(--surf)}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),#ec4899);display:grid;place-items:center;font-weight:700;color:#fff;position:relative;flex:none}
+.av img{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.av i{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid var(--bg)}.av i.off{background:var(--mut)}
+.grow{flex:1;min-width:0}.nm{font-weight:600}.mt{color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{background:var(--surf);border-radius:20px;padding:16px;margin-bottom:12px;border:1px solid var(--bd)}
+.chips{display:flex;gap:8px}.empty{color:var(--mut);text-align:center;padding:30px}
+#chat{z-index:5}.msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:9px 13px;border-radius:18px;background:var(--surf2);align-self:flex-start;position:relative;word-break:break-word;white-space:pre-wrap}
+.m.me{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;align-self:flex-end}
+.m small{display:block;font-size:11px;opacity:.7;text-align:right}.m.del{opacity:.5;font-style:italic}
+.q{border-left:3px solid var(--acc);padding-left:8px;font-size:12px;opacity:.8;margin-bottom:4px}
+.rx{position:absolute;bottom:-12px;right:8px;background:var(--surf);border:1px solid var(--bd);border-radius:99px;font-size:12px;padding:0 6px;color:var(--tx)}
+.bar{display:flex;gap:8px;padding:10px;background:var(--surf);align-items:center}.bar input{margin:0}
+.send{width:44px;height:44px;border-radius:50%;background:var(--acc);color:#fff;flex:none}
+.typing{padding:0 16px 4px;color:var(--acc);font-size:12px;height:18px}
+#sheet{position:fixed;inset:0;background:#0008;z-index:20;display:grid;place-items:end center}
+#sheet>div{background:var(--surf);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:14px;display:flex;flex-direction:column;gap:2px}
+#sheet button{padding:12px;text-align:left;border-radius:12px}#sheet button:hover{background:var(--surf2)}
+.emo{display:flex;gap:10px;font-size:24px}.emo button{padding:4px!important}
+.set{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--acc2);color:#fff;padding:10px 18px;border-radius:99px;z-index:30}
+</style></head><body>
+<div id="app">
+ <div id="splash" class="scr"><div class="logo">VEYRA</div><p class="sub" style="margin-top:12px">Connect Beyond Borders.</p></div>
+ <div id="auth" class="scr hide">
+  <div class="logo">VEYRA</div><p class="sub">Connect Beyond Borders.</p>
+  <input id="au" placeholder="Username (unique)" class="hide" autocapitalize="none"><input id="ae" type="email" placeholder="Email"><input id="ap" type="password" placeholder="Password">
+  <div class="err" id="aerr"></div>
+  <button class="btn" id="abtn">Log in</button><button class="btn g" id="agoogle">Continue with Google</button>
+  <button class="link" id="aswitch">Create an account</button><button class="link" id="aforgot">Forgot password?</button>
+ </div>
+ <div id="main" class="scr hide"><div id="view" class="scr" style="position:relative;flex:1"></div>
+  <nav><button data-t="chats">Chats</button><button data-t="disc">Discover</button><button data-t="fr">Friends</button><button data-t="pr">Profile</button></nav></div>
+ <div id="chat" class="scr hide">
+  <header style="padding-bottom:10px"><button id="back" style="font-size:24px">‹</button><div id="cav"></div><div class="grow"><div class="nm" id="cnm" style="font-size:16px"></div><div class="mt" id="cst"></div></div></header>
+  <div class="msgs" id="msgs"></div><div class="typing" id="typ"></div>
+  <div id="rbar" class="hide mt" style="padding:6px 14px;background:var(--surf)"></div>
+  <div class="bar"><input id="inp" placeholder="Message" maxlength="4000"><button class="send" id="send">➤</button></div>
+ </div>
+ <div id="sheet" class="hide"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
+<script>
+const SB_URL="https://reynzcxqefqqruxkiabl.supabase.co",SB_KEY="sb_publishable_bK2KV9tfVUdtRWmGyrc0lQ_HeDhjs6X";
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.querySelector(s);
+const E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const LANGS=["en","es","fr","de","pt","ar","hi","zh","ja","ru"].map(l=>`<option value="${l}">${l}</option>`).join("");
+const PF="id,username,display_name,avatar_url,country,language,bio,is_online,created_at";
+let me=null,tab="chats",cur=null,ch=null,msgs=[],rx=[],oRead=null,replyTo=null,mode="login",more=false,booted=null,typT;
+let friends=new Set(),sent=new Set(),blocked=new Set();const P={};
+let nomute=localStorage.getItem("nm")==="1";
+function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
+function av(p,s){return `<div class="av" ${s?`style="width:${s}px;height:${s}px;font-size:${s/3}px"`:""}>${p.avatar_url?`<img src="${E(p.avatar_url)}">`:E((p.display_name||p.username||"?")[0].toUpperCase())}${p.is_online!==undefined?`<i class="${p.is_online?"":"off"}"></i>`:""}</div>`}
+function row(p,sub,right=""){P[p.id]=p;return `<div class="row" data-id="${p.id}">${av(p)}<div class="grow"><div class="nm">${E(p.display_name||p.username)}</div><div class="mt">${sub}</div></div>${right}</div>`}
+function show(id){["#splash","#auth","#main"].forEach(s=>$(s).classList.toggle("hide",s!==id))}
+
+// ---------- Auth ----------
+const err=t=>{$("#aerr").textContent=t};
+function setMode(m){mode=m;$("#au").classList.toggle("hide",m!=="signup");$("#abtn").textContent=m==="signup"?"Create account":"Log in";$("#aswitch").textContent=m==="signup"?"I already have an account":"Create an account"}
+$("#aswitch").onclick=()=>setMode(mode==="signup"?"login":"signup");
+$("#abtn").onclick=async()=>{err("");const email=$("#ae").value.trim(),pw=$("#ap").value,un=$("#au").value.trim().toLowerCase();
+ if(mode==="signup"){
+  if(!/^[a-z0-9_]{3,16}$/.test(un))return err("Username: 3-16 letters, numbers or _.");
+  const r=await sb.auth.signUp({email,password:pw,options:{data:{username:un}}});
+  if(r.error)return err(/database/i.test(r.error.message)?"That username is taken.":r.error.message);
+  if(!r.data.session)err("Check your email to confirm your account, then log in.");
+ }else{const r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)err(r.error.message)}};
+$("#agoogle").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+$("#aforgot").onclick=async()=>{const e=$("#ae").value.trim();if(!e)return err("Enter your email first.");
+ const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});err(r.error?r.error.message:"Reset link sent. Check your email.")};
+sb.auth.onAuthStateChange(async(ev,s)=>{
+ if(ev==="PASSWORD_RECOVERY"){const p=prompt("Enter a new password (6+ characters)");if(p){const r=await sb.auth.updateUser({password:p});toast(r.error?r.error.message:"Password updated")}}
+ if(s){if(booted!==s.user.id){booted=s.user.id;setTimeout(()=>boot(s.user),0)}}else if(ev==="SIGNED_OUT"||ev==="INITIAL_SESSION"){booted=null;me=null;setTimeout(()=>show("#auth"),700)}});
+async function boot(u){
+ const {data}=await sb.from("profiles").select(PF+",is_admin").eq("id",u.id).single();
+ if(!data){toast("Profile missing. Run the setup SQL, then log in again.");return sb.auth.signOut()}
+ me=data;await sb.from("profiles").update({is_online:true,last_seen:new Date().toISOString()}).eq("id",me.id);
+ await loadRel();
+ sb.channel("n:"+me.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"user_id=eq."+me.id},p=>{
+  const t=p.new.type;if(!nomute)toast(t==="friend_request"?"New friend request":t==="mention"?"You were mentioned":"New message");
+  if(!cur&&tab==="chats")chats();if(tab==="fr")fr()}).subscribe();
+ $("#splash").style.opacity=0;show("#main");go("chats")}
+document.addEventListener("visibilitychange",()=>{if(me)sb.from("profiles").update({is_online:document.visibilityState==="visible",last_seen:new Date().toISOString()}).eq("id",me.id)});
+async function loadRel(){
+ const [a,b,c]=await Promise.all([sb.from("friendships").select("user_a,user_b"),sb.from("friend_requests").select("from_user,to_user,status"),sb.from("blocked_users").select("blocked_id")]);
+ friends=new Set((a.data||[]).map(f=>f.user_a===me.id?f.user_b:f.user_a));
+ sent=new Set((b.data||[]).filter(r=>r.from_user===me.id).map(r=>r.to_user));
+ blocked=new Set((c.data||[]).map(x=>x.blocked_id))}
+
+// ---------- Tabs ----------
+const TPL={
+ chats:`<header>Chats</header><div class="body" id="list"></div>`,
+ disc:`<header>Discover</header><div class="pad"><input id="q" placeholder="Search username or display name"><div class="chips"><input id="fc" placeholder="Country"><select id="fl"><option value="">Any language</option>${LANGS}</select></div></div><div class="body" id="list"></div>`,
+ fr:`<header>Friends</header><div class="body" id="list"></div>`,
+ pr:`<header>Profile</header><div class="body" id="list"></div>`};
+function go(t){tab=t;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));
+ $("#view").innerHTML=TPL[t];({chats,disc,fr,pr})[t]()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+
+async function chats(){
+ const {data:cm}=await sb.from("conversation_members").select("conversation_id,last_read_at,conversations(is_group,last_message_at,groups(name))").eq("user_id",me.id);
+ const l=$("#list");if(!l)return;if(!cm||!cm.length){l.innerHTML='<p class="empty">No chats yet. Find someone in Discover and say hi.</p>';return}
+ const ids=cm.map(c=>c.conversation_id);
+ const {data:oth}=await sb.from("conversation_members").select("conversation_id,profiles(id,username,display_name,avatar_url,is_online)").in("conversation_id",ids).neq("user_id",me.id);
+ const rows=await Promise.all(cm.map(async c=>{
+  const [lm,un]=await Promise.all([
+   sb.from("messages").select("body,media_url,deleted_at,created_at").eq("conversation_id",c.conversation_id).order("created_at",{ascending:false}).limit(1),
+   sb.from("messages").select("id",{count:"exact",head:true}).eq("conversation_id",c.conversation_id).neq("sender_id",me.id).gt("created_at",c.last_read_at)]);
+  const g=[].concat(c.conversations.groups||[])[0],o=(oth||[]).find(x=>x.conversation_id===c.conversation_id);
+  const p=c.conversations.is_group?{id:c.conversation_id,display_name:g?g.name:"Group"}:(o&&o.profiles);
+  return{cid:c.conversation_id,p,m:lm.data&&lm.data[0],n:un.count||0}})).then(r=>r.filter(x=>x.p&&!blocked.has(x.p.id)));
+ rows.sort((a,b)=>new Date(b.m?b.m.created_at:0)-new Date(a.m?a.m.created_at:0));
+ rows.forEach(r=>P["c"+r.cid]=r);
+ l.innerHTML=rows.length?rows.map(r=>`<div class="row" data-c="${r.cid}">${av(r.p)}<div class="grow"><div class="nm">${E(r.p.display_name||r.p.username)}</div><div class="mt">${r.m?(r.m.deleted_at?"Message deleted":E(r.m.body||"Attachment")):"No messages yet"}</div></div><div style="text-align:right"><div class="mt">${r.m?T(r.m.created_at):""}</div>${r.n?`<span class="badge">${r.n}</span>`:""}</div></div>`).join(""):'<p class="empty">No chats yet.</p>';
+ l.onclick=e=>{const r=e.target.closest(".row");if(r){const x=P["c"+r.dataset.c];openChat(x.cid,x.p)}}}
+
+let dT;
+function disc(){const run=async()=>{
+  let q=sb.from("profiles").select(PF).neq("id",me.id).limit(30);
+  const s=$("#q").value.trim().replace(/[%,()*]/g,""),c=$("#fc").value.trim().replace(/[%,()*]/g,""),l=$("#fl").value;
+  if(s)q=q.or(`username.ilike.%${s}%,display_name.ilike.%${s}%`);if(c)q=q.ilike("country",c);if(l)q=q.eq("language",l);
+  const {data}=await q;const r=(data||[]).filter(p=>!blocked.has(p.id));
+  $("#list").innerHTML=r.length?r.map(p=>row(p,`@${E(p.username)}${p.country?" · "+E(p.country):""}`)).join(""):'<p class="empty">No users match. Try a different search or filter.</p>'};
+ ["#q","#fc"].forEach(s=>$(s).oninput=()=>{clearTimeout(dT);dT=setTimeout(run,300)});$("#fl").onchange=run;
+ $("#list").onclick=e=>{const r=e.target.closest(".row");if(r)profSheet(P[r.dataset.id])};run()}
+
+async function fr(){
+ const {data:inc}=await sb.from("friend_requests").select("id,profiles!friend_requests_from_user_fkey(id,username,display_name,avatar_url,is_online)").eq("to_user",me.id).eq("status","pending");
+ const ids=[...friends];const {data:fs}=ids.length?await sb.from("profiles").select(PF).in("id",ids):{data:[]};
+ const l=$("#list");if(!l)return;
+ l.innerHTML=((inc||[]).length?`<div class="mt" style="padding:6px 10px">Friend requests</div>`+inc.map(r=>row(r.profiles,"wants to be your friend",`<button class="badge" data-a="${r.id}">Accept</button><button class="mt" data-d="${r.id}">Decline</button>`)).join(""):"")
+  +((fs||[]).length?`<div class="mt" style="padding:6px 10px">Friends</div>`+fs.map(p=>row(p,p.is_online?"Online":"Offline")).join(""):((inc||[]).length?"":'<p class="empty">No friends yet. Send a request from Discover.</p>'));
+ l.onclick=async e=>{const t=e.target;
+  if(t.dataset.a){const r=await sb.rpc("accept_friend_request",{rid:t.dataset.a});if(r.error)toast(r.error.message);await loadRel();return fr()}
+  if(t.dataset.d){await sb.from("friend_requests").update({status:"declined"}).eq("id",t.dataset.d);return fr()}
+  const r=t.closest(".row");if(r)profSheet(P[r.dataset.id])}}
+
+function sheet(html,bind){const s=$("#sheet");s.innerHTML=`<div>${html}</div>`;s.classList.remove("hide");s.onclick=e=>{if(e.target===s)s.classList.add("hide")};bind&&bind(s)}
+function profSheet(p){
+ const isF=friends.has(p.id);
+ sheet(`<div class="row" style="cursor:default">${av(p,64)}<div class="grow"><div class="nm">${E(p.display_name)}</div><div class="mt">@${E(p.username)}${p.country?" · "+E(p.country):""}</div></div></div><p class="mt" style="white-space:normal;padding:0 10px 8px">${E(p.bio||"")} Joined ${new Date(p.created_at).toLocaleDateString()}</p>
+  <button data-x="dm">Message</button><button data-x="fr">${isF?"Friends":sent.has(p.id)?"Request sent":"Add friend"}</button><button data-x="bl">Block</button><button data-x="rp">Report user</button>`,
+ s=>s.onclick=async e=>{const x=e.target.dataset.x;if(e.target===s)return s.classList.add("hide");if(!x)return;s.classList.add("hide");
+  if(x==="dm"){const r=await sb.rpc("start_dm",{other:p.id});if(r.error)return toast(r.error.message);openChat(r.data,p)}
+  if(x==="fr"&&!isF&&!sent.has(p.id)){const r=await sb.from("friend_requests").insert({from_user:me.id,to_user:p.id});toast(r.error?(r.error.code==="23505"?"Already requested":r.error.message):"Friend request sent");await loadRel()}
+  if(x==="bl"&&confirm("Block "+p.username+"?")){await sb.rpc("block_user",{target:p.id});await loadRel();toast("Blocked");go(tab)}
+  if(x==="rp"){const w=prompt("Why are you reporting this user?");if(w&&w.trim().length>=3){const r=await sb.from("reports").insert({reporter_id:me.id,reported_user:p.id,reason:w.trim()});toast(r.error?r.error.message:"Report sent")}}})}
+
+async function pr(){
+ const {data:bl}=await sb.from("blocked_users").select("blocked_id,profiles!blocked_users_blocked_id_fkey(username)");
+ let adm="";if(me.is_admin){const {data:rp}=await sb.from("reports").select("id,reason,status,message_id,reported:profiles!reports_reported_user_fkey(username)").eq("status","open").order("created_at",{ascending:false}).limit(20);
+  adm=`<div class="card"><div class="nm">Moderation (${(rp||[]).length} open)</div>`+((rp||[]).map(r=>`<div class="set"><span class="mt" style="white-space:normal">@${E(r.reported?r.reported.username:"?")}: ${E(r.reason)}${r.message_id?" (message)":""}</span><span><button class="link" data-rs="${r.id}">Resolve</button><button class="link" data-ds="${r.id}">Dismiss</button></span></div>`).join("")||'<p class="mt">No open reports.</p>')+"</div>"}
+ $("#list").innerHTML=`<div class="card" style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:8px">${av({...me,is_online:true},80)}</div><div class="nm" style="font-size:18px">${E(me.display_name)}</div><div class="mt">@${E(me.username)} · Joined ${new Date(me.created_at).toLocaleDateString()}</div></div>
+ <div class="card"><label class="link" style="display:block">Change profile picture<input id="pf" type="file" accept="image/jpeg,image/png,image/webp" class="hide"></label>
+ <input id="pn" placeholder="Display name" value="${E(me.display_name)}" maxlength="40"><input id="pc" placeholder="Country" value="${E(me.country||"")}"><select id="pl">${LANGS}</select><textarea id="pb" rows="2" maxlength="160" placeholder="Short bio">${E(me.bio||"")}</textarea><button class="btn" id="ps">Save profile</button></div>
+ <div class="card"><input id="pw" type="password" placeholder="New password (6+ characters)"><button class="btn g" id="pwb">Change password</button>
+ <div class="set"><span>Theme</span><button class="link" id="th">Dark / light</button></div><div class="set"><span>Notifications</span><button class="link" id="nt">${nomute?"Off":"On"}</button></div></div>
+ <div class="card"><div class="nm">Blocked users</div>${(bl||[]).map(b=>`<div class="set"><span>@${E(b.profiles?b.profiles.username:"user")}</span><button class="link" data-ub="${b.blocked_id}">Unblock</button></div>`).join("")||'<p class="mt">No blocked users.</p>'}</div>${adm}
+ <button class="btn g" id="lo">Log out</button>`;
+ $("#pl").value=me.language||"en";
+ $("#pf").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2097152||!/^image\/(jpeg|png|webp)$/.test(f.type))return toast("Use a JPG, PNG or WebP under 2 MB");
+  const path=me.id+"/avatar-"+Date.now(),u=await sb.storage.from("avatars").upload(path,f,{contentType:f.type});if(u.error)return toast(u.error.message);
+  me.avatar_url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;await sb.from("profiles").update({avatar_url:me.avatar_url}).eq("id",me.id);pr()};
+ $("#ps").onclick=async()=>{const u={display_name:$("#pn").value.trim()||me.username,country:$("#pc").value.trim(),language:$("#pl").value,bio:$("#pb").value};
+  const r=await sb.from("profiles").update(u).eq("id",me.id);if(r.error)return toast(r.error.message);Object.assign(me,u);toast("Profile saved");pr()};
+ $("#pwb").onclick=async()=>{const r=await sb.auth.updateUser({password:$("#pw").value});toast(r.error?r.error.message:"Password updated")};
+ $("#th").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="light"?"dark":"light"};
+ $("#nt").onclick=()=>{nomute=!nomute;localStorage.setItem("nm",nomute?"1":"0");pr()};
+ $("#lo").onclick=async()=>{await sb.from("profiles").update({is_online:false}).eq("id",me.id);sb.auth.signOut()};
+ $("#list").onclick=async e=>{const d=e.target.dataset;
+  if(d.ub){await sb.from("blocked_users").delete().eq("blocker_id",me.id).eq("blocked_id",d.ub);await loadRel();pr()}
+  if(d.rs||d.ds){await sb.from("reports").update({status:d.rs?"resolved":"dismissed"}).eq("id",d.rs||d.ds);pr()}}}
+
+// ---------- Chat ----------
+async function openChat(cid,p){
+ cur=cid;msgs=[];rx=[];replyTo=null;$("#rbar").classList.add("hide");
+ $("#cav").innerHTML=av(p,38);$("#cnm").textContent=p.display_name||p.username;$("#cst").textContent=p.is_online===undefined?"Group":p.is_online?"Online":"Offline";$("#typ").textContent="";
+ $("#chat").classList.remove("hide");await load();markRead();
+ const {data:o}=await sb.from("conversation_members").select("last_read_at").eq("conversation_id",cid).neq("user_id",me.id).limit(1);oRead=o&&o[0]?o[0].last_read_at:null;draw(true);
+ ch=sb.channel("c:"+cid)
+  .on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+cid},pl=>{const m=pl.new;
+   if(pl.eventType==="INSERT"&&!msgs.find(x=>x.id===m.id)){msgs.push(m);if(m.sender_id!==me.id)markRead()}
+   if(pl.eventType==="UPDATE")msgs=msgs.map(x=>x.id===m.id?m:x);draw(pl.eventType==="INSERT")})
+  .on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversation_members",filter:"conversation_id=eq."+cid},pl=>{if(pl.new.user_id!==me.id){oRead=pl.new.last_read_at;draw()}})
+  .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions"},async()=>{await loadRx();draw()})
+  .on("broadcast",{event:"typing"},()=>{$("#typ").textContent=($("#cnm").textContent)+" is typing…";clearTimeout(typT);typT=setTimeout(()=>$("#typ").textContent="",2200)})
+  .subscribe()}
+async function load(before){
+ let q=sb.from("messages").select("*").eq("conversation_id",cur).order("created_at",{ascending:false}).limit(30);if(before)q=q.lt("created_at",before);
+ const {data}=await q;more=(data||[]).length===30;msgs=[...(data||[]).reverse(),...msgs];await loadRx()}
+async function loadRx(){const ids=msgs.map(m=>m.id);if(!ids.length){rx=[];return}const {data}=await sb.from("message_reactions").select("*").in("message_id",ids);rx=data||[]}
+const markRead=()=>sb.from("conversation_members").update({last_read_at:new Date().toISOString()}).eq("conversation_id",cur).eq("user_id",me.id);
+function draw(bottom){const box=$("#msgs"),near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
+ box.innerHTML=(more?'<button class="link" id="older">Load older messages</button>':"")+(msgs.length?msgs.map(m=>{const mine=m.sender_id===me.id;
+  if(m.deleted_at)return `<div class="m del ${mine?"me":""}">Message deleted</div>`;
+  const q=m.reply_to&&msgs.find(x=>x.id===m.reply_to),r={};rx.filter(x=>x.message_id===m.id).forEach(x=>r[x.emoji]=(r[x.emoji]||0)+1);
+  const rs=Object.entries(r).map(([k,v])=>k+(v>1?v:"")).join(" ");
+  return `<div class="m ${mine?"me":""}" data-id="${m.id}">${q?`<div class="q">${E(q.deleted_at?"Message deleted":q.body)}</div>`:""}${E(m.body||"")}<small>${m.edited_at?"edited · ":""}${T(m.created_at)}${mine?" "+(oRead&&new Date(oRead)>=new Date(m.created_at)?"✓✓":"✓"):""}</small>${rs?`<span class="rx">${E(rs)}</span>`:""}</div>`}).join(""):'<p class="empty">Say hi 👋</p>');
+ if(bottom||near)box.scrollTop=box.scrollHeight;
+ const o=$("#older");if(o)o.onclick=async()=>{await load(msgs[0].created_at);draw()};
+ box.querySelectorAll(".m[data-id]").forEach(el=>{let t;const open=()=>msgMenu(el.dataset.id);el.oncontextmenu=e=>{e.preventDefault();open()};el.ontouchstart=()=>t=setTimeout(open,450);el.ontouchend=el.ontouchmove=()=>clearTimeout(t)})}
+function msgMenu(id){const m=msgs.find(x=>x.id===id),mine=m.sender_id===me.id;
+ sheet(`<div class="emo">${["👍","❤️","😂","😮","🔥"].map(e=>`<button data-e="${e}">${e}</button>`).join("")}</div><button data-x="reply">Reply</button><button data-x="copy">Copy</button>${mine?'<button data-x="edit">Edit</button><button data-x="del">Delete</button>':'<button data-x="rep">Report message</button>'}`,
+ s=>s.onclick=async e=>{if(e.target===s)return s.classList.add("hide");const em=e.target.dataset.e,x=e.target.dataset.x;if(!em&&!x)return;s.classList.add("hide");
+  if(em){const mineR=rx.find(r=>r.message_id===id&&r.user_id===me.id);
+   if(mineR&&mineR.emoji===em)await sb.from("message_reactions").delete().eq("message_id",id).eq("user_id",me.id);
+   else await sb.from("message_reactions").upsert({message_id:id,user_id:me.id,emoji:em},{onConflict:"message_id,user_id"});await loadRx();draw()}
+  if(x==="reply"){replyTo=m;$("#rbar").textContent="Replying to: "+(m.body||"").slice(0,50);$("#rbar").classList.remove("hide");$("#inp").focus()}
+  if(x==="copy"){try{await navigator.clipboard.writeText(m.body)}catch(_){}toast("Copied")}
+  if(x==="edit"){const n=prompt("Edit message",m.body);if(n&&n.trim()){const r=await sb.from("messages").update({body:n.trim(),edited_at:new Date().toISOString()}).eq("id",id).select().single();if(r.data){msgs=msgs.map(y=>y.id===id?r.data:y);draw()}}}
+  if(x==="del"){const r=await sb.from("messages").update({deleted_at:new Date().toISOString(),body:""}).eq("id",id).select().single();if(r.data){msgs=msgs.map(y=>y.id===id?r.data:y);draw()}}
+  if(x==="rep"){const w=prompt("Why are you reporting this message?");if(w&&w.trim().length>=3){const r=await sb.from("reports").insert({reporter_id:me.id,reported_user:m.sender_id,message_id:id,reason:w.trim()});toast(r.error?r.error.message:"Message reported")}}})}
+async function send(){const v=$("#inp").value.trim();if(!v||!cur)return;$("#inp").value="";
+ const r=await sb.from("messages").insert({conversation_id:cur,sender_id:me.id,body:v,reply_to:replyTo?replyTo.id:null}).select().single();
+ replyTo=null;$("#rbar").classList.add("hide");if(r.error){$("#inp").value=v;return toast(r.error.message)}
+ if(!msgs.find(x=>x.id===r.data.id))msgs.push(r.data);draw(true)}
+$("#send").onclick=send;$("#inp").onkeydown=e=>{if(e.key==="Enter")send()};
+let lt=0;$("#inp").oninput=()=>{if(ch&&Date.now()-lt>1500){lt=Date.now();ch.send({type:"broadcast",event:"typing",payload:{}})}};
+$("#back").onclick=()=>{if(ch)sb.removeChannel(ch);ch=null;cur=null;$("#chat").classList.add("hide");go(tab)};
+setMode("login");
+</script></body></html>
