@@ -73,6 +73,7 @@ nav button.on .navav{background:#fff3;color:#fff}
   <div id="rbar" class="hide mt" style="padding:6px 14px;background:var(--surf)"></div>
   <div class="bar"><input id="inp" placeholder="Message" maxlength="4000"><button class="send" id="send">➤</button></div>
  </div>
+ <div id="settings" class="scr hide" style="z-index:6"><header><button id="sback" aria-label="Back" style="font-size:26px;line-height:1;padding:0 6px 4px 0">‹</button>Settings</header><div class="body" id="sbody"></div></div>
  <div id="sheet" class="hide"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/dist/umd/supabase.min.js"></script>
@@ -175,29 +176,33 @@ function profSheet(p){
   if(x==="bl"&&confirm("Block "+p.username+"?")){await sb.rpc("block_user",{target:p.id});await loadRel();toast("Blocked");go(tab)}
   if(x==="rp"){const w=prompt("Why are you reporting this user?");if(w&&w.trim().length>=3){const r=await sb.from("reports").insert({reporter_id:me.id,reported_user:p.id,reason:w.trim()});toast(r.error?r.error.message:"Report sent")}}})}
 
-async function pr(){
+function signout(){$("#settings").classList.add("hide");sb.from("profiles").update({is_online:false}).eq("id",me.id).then(()=>sb.auth.signOut())}
+function pr(){
  $("#pback").onclick=()=>go(prev);setNavAv();
+ $("#list").innerHTML=`<div class="card" style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:8px">${av({...me,is_online:true},88)}</div><div class="nm" style="font-size:20px">${E(me.display_name)}</div><div class="mt">@${E(me.username)} · Joined ${new Date(me.created_at).toLocaleDateString()}</div>${me.country?`<div class="mt" style="margin-top:2px">${E(me.country)}</div>`:""}${me.bio?`<p style="margin-top:10px;white-space:pre-wrap">${E(me.bio)}</p>`:""}</div>
+ <button class="btn g" id="setb">⚙️ Settings</button><button class="btn g" id="lo" style="color:#f87171">Sign out</button>`;
+ $("#setb").onclick=settings;$("#lo").onclick=signout}
+
+async function settings(){
+ $("#settings").classList.remove("hide");$("#sback").onclick=()=>{$("#settings").classList.add("hide");if(tab==="pr")pr()};
  const {data:bl}=await sb.from("blocked_users").select("blocked_id,profiles!blocked_users_blocked_id_fkey(username)");
  let adm="";if(me.is_admin){const {data:rp}=await sb.from("reports").select("id,reason,status,message_id,reported:profiles!reports_reported_user_fkey(username)").eq("status","open").order("created_at",{ascending:false}).limit(20);
   adm=`<div class="card"><div class="nm">Moderation (${(rp||[]).length} open)</div>`+((rp||[]).map(r=>`<div class="set"><span class="mt" style="white-space:normal">@${E(r.reported?r.reported.username:"?")}: ${E(r.reason)}${r.message_id?" (message)":""}</span><span><button class="link" data-rs="${r.id}">Resolve</button><button class="link" data-ds="${r.id}">Dismiss</button></span></div>`).join("")||'<p class="mt">No open reports.</p>')+"</div>"}
- $("#list").innerHTML=`<div class="card" style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:8px">${av({...me,is_online:true},80)}</div><div class="nm" style="font-size:18px">${E(me.display_name)}</div><div class="mt">@${E(me.username)} · Joined ${new Date(me.created_at).toLocaleDateString()}</div></div>
- <div class="card"><label class="link" style="display:block">Change profile picture<input id="pf" type="file" accept="image/jpeg,image/png,image/webp" class="hide"></label>
+ $("#sbody").innerHTML=` <div class="card"><label class="link" style="display:block">Change profile picture<input id="pf" type="file" accept="image/jpeg,image/png,image/webp" class="hide"></label>
  <input id="pn" placeholder="Display name" value="${E(me.display_name)}" maxlength="40"><input id="pc" placeholder="Country" value="${E(me.country||"")}"><select id="pl">${LANGS}</select><textarea id="pb" rows="2" maxlength="160" placeholder="Short bio">${E(me.bio||"")}</textarea><button class="btn" id="ps">Save profile</button></div>
  <div class="card"><div class="set"><span>Theme</span><button class="link" id="th">Dark / light</button></div><div class="set"><span>Notifications</span><button class="link" id="nt">${nomute?"Off":"On"}</button></div></div>
- <div class="card"><div class="nm">Blocked users</div>${(bl||[]).map(b=>`<div class="set"><span>@${E(b.profiles?b.profiles.username:"user")}</span><button class="link" data-ub="${b.blocked_id}">Unblock</button></div>`).join("")||'<p class="mt">No blocked users.</p>'}</div>${adm}
- <button class="btn g" id="lo">Log out</button>`;
+ <div class="card"><div class="nm">Blocked users</div>${(bl||[]).map(b=>`<div class="set"><span>@${E(b.profiles?b.profiles.username:"user")}</span><button class="link" data-ub="${b.blocked_id}">Unblock</button></div>`).join("")||'<p class="mt">No blocked users.</p>'}</div>${adm}`;
  $("#pl").value=me.language||"en";
  $("#pf").onchange=async e=>{const f=e.target.files[0];if(!f)return;if(f.size>2097152||!/^image\/(jpeg|png|webp)$/.test(f.type))return toast("Use a JPG, PNG or WebP under 2 MB");
   const path=me.id+"/avatar-"+Date.now(),u=await sb.storage.from("avatars").upload(path,f,{contentType:f.type});if(u.error)return toast(u.error.message);
-  me.avatar_url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;await sb.from("profiles").update({avatar_url:me.avatar_url}).eq("id",me.id);pr()};
+  me.avatar_url=sb.storage.from("avatars").getPublicUrl(path).data.publicUrl;await sb.from("profiles").update({avatar_url:me.avatar_url}).eq("id",me.id);settings()};
  $("#ps").onclick=async()=>{const u={display_name:$("#pn").value.trim()||me.username,country:$("#pc").value.trim(),language:$("#pl").value,bio:$("#pb").value};
-  const r=await sb.from("profiles").update(u).eq("id",me.id);if(r.error)return toast(r.error.message);Object.assign(me,u);toast("Profile saved");pr()};
+  const r=await sb.from("profiles").update(u).eq("id",me.id);if(r.error)return toast(r.error.message);Object.assign(me,u);toast("Profile saved");settings()};
  $("#th").onclick=()=>{const d=document.documentElement;d.dataset.theme=d.dataset.theme==="light"?"dark":"light"};
- $("#nt").onclick=()=>{nomute=!nomute;localStorage.setItem("nm",nomute?"1":"0");pr()};
- $("#lo").onclick=async()=>{await sb.from("profiles").update({is_online:false}).eq("id",me.id);sb.auth.signOut()};
- $("#list").onclick=async e=>{const d=e.target.dataset;
-  if(d.ub){await sb.from("blocked_users").delete().eq("blocker_id",me.id).eq("blocked_id",d.ub);await loadRel();pr()}
-  if(d.rs||d.ds){await sb.from("reports").update({status:d.rs?"resolved":"dismissed"}).eq("id",d.rs||d.ds);pr()}}}
+ $("#nt").onclick=()=>{nomute=!nomute;localStorage.setItem("nm",nomute?"1":"0");settings()};
+ $("#sbody").onclick=async e=>{const d=e.target.dataset;
+  if(d.ub){await sb.from("blocked_users").delete().eq("blocker_id",me.id).eq("blocked_id",d.ub);await loadRel();settings()}
+  if(d.rs||d.ds){await sb.from("reports").update({status:d.rs?"resolved":"dismissed"}).eq("id",d.rs||d.ds);settings()}}}
 
 // ---------- Chat ----------
 async function openChat(cid,p){
