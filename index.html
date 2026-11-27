@@ -53,7 +53,7 @@ nav button{flex:1;padding:12px 0;color:var(--mut);font-size:12px}nav button.on{c
   <div class="logo">VEYRA</div><p class="sub">Connect Beyond Borders.</p>
   <input id="au" placeholder="Username (unique)" class="hide" autocapitalize="none"><input id="ae" type="email" placeholder="Email"><input id="ap" type="password" placeholder="Password">
   <div class="err" id="aerr"></div>
-  <button class="btn" id="abtn">Log in</button><button class="btn g" id="agoogle">Continue with Google</button>
+  <button class="btn" id="abtn">Log in</button><button class="btn g" id="adiscord">Continue with Discord</button>
   <button class="link" id="aswitch">Create an account</button><button class="link" id="aforgot">Forgot password?</button>
  </div>
  <div id="main" class="scr hide"><div id="view" class="scr" style="position:relative;flex:1"></div>
@@ -94,7 +94,7 @@ $("#abtn").onclick=async()=>{err("");const email=$("#ae").value.trim(),pw=$("#ap
   if(r.error)return err(/database/i.test(r.error.message)?"That username is taken.":r.error.message);
   if(!r.data.session)err("Check your email to confirm your account, then log in.");
  }else{const r=await sb.auth.signInWithPassword({email,password:pw});if(r.error)err(r.error.message)}};
-$("#agoogle").onclick=()=>sb.auth.signInWithOAuth({provider:"google",options:{redirectTo:location.origin+location.pathname}});
+$("#adiscord").onclick=()=>sb.auth.signInWithOAuth({provider:"discord",options:{redirectTo:location.origin+location.pathname}});
 $("#aforgot").onclick=async()=>{const e=$("#ae").value.trim();if(!e)return err("Enter your email first.");
  const r=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});err(r.error?r.error.message:"Reset link sent. Check your email.")};
 sb.auth.onAuthStateChange(async(ev,s)=>{
