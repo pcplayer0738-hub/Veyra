@@ -5,12 +5,15 @@
 <style>
 :root{--bg:#0c0b10;--surf:#16141d;--surf2:#201d2b;--tx:#f3f1f8;--mut:#8d88a0;--acc:#a855f7;--acc2:#7c3aed;--ok:#34d399;--bd:#2a2638;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-theme="light"]{--bg:#f6f4fb;--surf:#fff;--surf2:#ece8f6;--tx:#1a1625;--mut:#6c6680;--bd:#ddd6ee;color-scheme:light}
-*{box-sizing:border-box;margin:0}html,body{height:100%}
-body{background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden}
+*{box-sizing:border-box;margin:0}html,body{height:100%;min-height:100%;overscroll-behavior:none}
+body{background:var(--bg);color:var(--tx);font:15px/1.4 "Segoe UI",system-ui,sans-serif;overflow:hidden;height:100dvh}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,textarea,select{font:inherit;color:var(--tx);background:var(--surf2);border:1px solid var(--bd);border-radius:14px;padding:11px 14px;width:100%;outline:0;margin-bottom:8px}
 input:focus,textarea:focus{border-color:var(--acc)}
-#app{height:100%;max-width:520px;margin:auto;position:relative}
+#app{height:100%;height:100dvh;min-height:0;max-width:520px;margin:auto;position:relative}
+#main{min-height:0;overflow:hidden}
+#view{min-height:0;min-width:0;overflow:hidden}
+#view>.body{min-height:0;flex:1 1 0%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
 .scr{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg)}
 .hide{display:none!important}
 .logo{font-weight:800;letter-spacing:.32em;color:var(--acc);text-shadow:0 0 28px var(--acc);font-size:36px}
@@ -20,7 +23,7 @@ input:focus,textarea:focus{border-color:var(--acc)}
 .btn{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:14px;padding:12px;font-weight:600;width:100%;margin-bottom:8px}
 .btn.g{background:var(--surf2);color:var(--tx)}.link{color:var(--acc);font-size:13px;text-align:center;padding:6px}
 header{padding:14px 18px 8px;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px}
-.body{flex:1;overflow-y:auto;padding:4px 14px 12px}.pad{padding:0 14px}
+.body{flex:1 1 0%;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;padding:4px 14px 12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}.pad{padding:0 14px}
 nav{display:flex;justify-content:space-around;align-items:center;background:var(--surf);border:1px solid var(--bd);border-radius:30px;margin:6px 12px 10px;padding:8px}
 nav button{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:99px;color:var(--mut);transition:background .25s,padding .25s,color .25s}
 nav button span{display:none;font-size:13px;font-weight:600}
@@ -56,7 +59,7 @@ nav button.on .navav{background:#fff3;color:#fff}
 .sv{width:50px;height:50px;border-radius:16px;background:var(--surf2);flex:none;overflow:hidden;display:grid;place-items:center;font-weight:700;color:var(--tx)}
 .sv img{width:100%;height:100%;object-fit:cover}.sv.add{color:var(--ok);font-size:26px;font-weight:400;border:1px dashed var(--bd)}
 .tp{background:var(--surf2);border-radius:99px}.tp.on{background:var(--acc);color:#fff}
-#sheet>div{max-height:88vh;overflow-y:auto}
+#sheet>div{max-height:88dvh;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 #sheet button.btn{text-align:center;color:#fff}#sheet button.btn.g{color:var(--tx)}#sheet button.badge{padding:6px 12px;text-align:center;color:#fff}
 
 .brandmark{width:104px;height:104px;object-fit:cover;border-radius:28px;box-shadow:0 12px 45px #a78bfa33;margin-bottom:14px}
@@ -148,7 +151,7 @@ async function boot(u){
   if(!cur&&tab==="chats")chats();if(tab==="fr")fr()}).subscribe();
  $("#splash").style.opacity=0;show("#main");go("chats");const jc=localStorage.getItem("join");if(jc){localStorage.removeItem("join");const r=await sb.rpc("join_server",{invite:jc});if(r.error)toast("Invalid or expired invite");else{await loadServers();renderStrip();toast("Joined server");openServer(r.data)}}}
 async function setPresence(online){if(!me)return;const stamp=new Date().toISOString();const r=await sb.from("profiles").update({is_online:online,last_seen:stamp}).eq("id",me.id);if(!r.error){me.is_online=online;me.last_seen=stamp}}
-document.addEventListener("visibilitychange",()=>{if(me)setPresence(document.visibilityState==="visible")});
+document.addEventListener("visibilitychange",()=>{if(me){setPresence(document.visibilityState==="visible");if(document.visibilityState==="visible"&&cur)markRead()}});
 setInterval(()=>{if(me&&document.visibilityState==="visible")setPresence(true)},30000);
 window.addEventListener("pagehide",()=>{if(me){const stamp=new Date().toISOString();sb.from("profiles").update({is_online:false,last_seen:stamp}).eq("id",me.id)}});
 async function loadRel(){
@@ -307,7 +310,7 @@ function newServer(){let ty="friends";const em={friends:"👥",family:"🏠",com
  sh=>sh.onclick=async e=>{const t=e.target;if(t===sh)return sh.classList.add("hide");
   if(t.dataset.ty){ty=t.dataset.ty;sh.querySelectorAll(".tp").forEach(b=>b.classList.toggle("on",b.dataset.ty===ty));return}
   if(t.dataset.x==="go"){const name=$("#sn").value.trim();if(name.length<2)return toast("Enter a server name");t.disabled=true;
-   const icon=await upImg($("#si").files[0],"srv");const r=await sb.rpc("create_server",{sname:name,stype:ty,sicon:icon});t.disabled=false;if(r.error)return toast(r.error.message);
+   const icon=await upImg($("#si").files[0],"srv");const r=await sb.rpc("create_server",{sname:name,stype:ty,sicon:icon});t.disabled=false;if(r.error){console.error("VEYRA create_server:",r.error);return toast("Server creation failed: "+r.error.message)}
    sh.classList.add("hide");await loadServers();renderStrip();toast("Server created");openServer(r.data)}
   if(t.dataset.x==="join"){const v=$("#sc").value.trim(),c=v.includes("join=")?v.split("join=")[1].split("&")[0]:v;if(!c)return;
    const r=await sb.rpc("join_server",{invite:c});if(r.error)return toast("Invalid invite code");sh.classList.add("hide");await loadServers();renderStrip();toast("Joined server");openServer(r.data)}})}
@@ -344,11 +347,11 @@ async function inviteSheet(s,link){const ids=[...friends];
 async function openChat(cid,p){
  cur=cid;msgs=[];rx=[];replyTo=null;$("#rbar").classList.add("hide");
  $("#cav").innerHTML=av(p,38);$("#cnm").textContent=p.display_name||p.username;$("#cst").textContent=p.sub||(p.is_online===undefined?"Group":p.is_online?"Online":"Offline");$("#typ").textContent="";
- $("#chat").classList.remove("hide");await load();markRead();
+ $("#chat").classList.remove("hide");await load();await markRead();
  const {data:o}=await sb.from("conversation_members").select("last_read_at").eq("conversation_id",cid).neq("user_id",me.id).limit(1);oRead=o&&o[0]?o[0].last_read_at:null;draw(true);
  ch=sb.channel("c:"+cid)
   .on("postgres_changes",{event:"*",schema:"public",table:"messages",filter:"conversation_id=eq."+cid},pl=>{const m=pl.new;
-   if(pl.eventType==="INSERT"&&!msgs.find(x=>x.id===m.id)){msgs.push(m);if(m.sender_id!==me.id)markRead()}
+   if(pl.eventType==="INSERT"&&!msgs.find(x=>x.id===m.id)){msgs.push(m);if(m.sender_id!==me.id&&document.visibilityState==="visible")markRead()}
    if(pl.eventType==="UPDATE")msgs=msgs.map(x=>x.id===m.id?m:x);draw(pl.eventType==="INSERT")})
   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"conversation_members",filter:"conversation_id=eq."+cid},pl=>{if(pl.new.user_id!==me.id){oRead=pl.new.last_read_at;draw()}})
   .on("postgres_changes",{event:"*",schema:"public",table:"message_reactions"},async()=>{await loadRx();draw()})
@@ -358,7 +361,13 @@ async function load(before){
  let q=sb.from("messages").select("*").eq("conversation_id",cur).order("created_at",{ascending:false}).limit(30);if(before)q=q.lt("created_at",before);
  const {data}=await q;more=(data||[]).length===30;msgs=[...(data||[]).reverse(),...msgs];await loadRx()}
 async function loadRx(){const ids=msgs.map(m=>m.id);if(!ids.length){rx=[];return}const {data}=await sb.from("message_reactions").select("*").in("message_id",ids);rx=data||[]}
-const markRead=()=>sb.from("conversation_members").update({last_read_at:new Date().toISOString()}).eq("conversation_id",cur).eq("user_id",me.id);
+async function markRead(){
+ if(!cur||!me)return false;
+ const stamp=new Date().toISOString();
+ const {error}=await sb.from("conversation_members").update({last_read_at:stamp}).eq("conversation_id",cur).eq("user_id",me.id);
+ if(error){console.error("VEYRA markRead:",error);return false;}
+ return true;
+}
 function draw(bottom){const box=$("#msgs"),near=box.scrollHeight-box.scrollTop-box.clientHeight<120;
  box.innerHTML=(more?'<button class="link" id="older">Load older messages</button>':"")+(msgs.length?msgs.map(m=>{const mine=m.sender_id===me.id;
   if(m.deleted_at)return `<div class="m del ${mine?"me":""}">Message deleted</div>`;
@@ -386,5 +395,5 @@ async function send(){const v=$("#inp").value.trim();if(!v||!cur)return;$("#inp"
  if(!msgs.find(x=>x.id===r.data.id))msgs.push(r.data);draw(true)}
 $("#send").onclick=send;$("#inp").onkeydown=e=>{if(e.key==="Enter")send()};
 let lt=0;$("#inp").oninput=()=>{if(!ch)return;const now=Date.now();if(now-lt>1000){lt=now;ch.send({type:"broadcast",event:"typing",payload:{user_id:me.id,typing:true}})}clearTimeout(typingTimer);typingTimer=setTimeout(()=>{if(ch)ch.send({type:"broadcast",event:"typing",payload:{user_id:me.id,typing:false}})},1700)};
-$("#back").onclick=()=>{if(ch){ch.send({type:"broadcast",event:"typing",payload:{user_id:me.id,typing:false}});sb.removeChannel(ch)}clearTimeout(typingTimer);ch=null;cur=null;$("#chat").classList.add("hide");go(tab)};
+$("#back").onclick=async()=>{await markRead();if(ch){ch.send({type:"broadcast",event:"typing",payload:{user_id:me.id,typing:false}});sb.removeChannel(ch)}clearTimeout(typingTimer);ch=null;cur=null;$("#chat").classList.add("hide");go(tab)};
 </script></body></html>
