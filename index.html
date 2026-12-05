@@ -57,20 +57,21 @@ nav button.on .navav{background:#fff3;color:#fff}
 .toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--acc2);color:#fff;padding:10px 18px;border-radius:99px;z-index:30}
 .strip{display:flex;gap:10px;overflow-x:auto;padding:2px 14px 10px}
 .sv{width:50px;height:50px;border-radius:16px;background:var(--surf2);flex:none;overflow:hidden;display:grid;place-items:center;font-weight:700;color:var(--tx)}
-.sv img{width:100%;height:100%;object-fit:cover}.sv.add{color:var(--ok);font-size:26px;font-weight:400;border:1px dashed var(--bd)}
+.sv img{width:100%;height:100%;object-fit:cover}
 .tp{background:var(--surf2);border-radius:99px}.tp.on{background:var(--acc);color:#fff}
 #sheet>div{max-height:88dvh;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 #sheet button.btn{text-align:center;color:#fff}#sheet button.btn.g{color:var(--tx)}#sheet button.badge{padding:6px 12px;text-align:center;color:#fff}
 
+.player-profile{display:flex;flex-direction:column;gap:12px;padding-bottom:8px}.player-banner{height:142px;border-radius:17px;background-size:cover!important;background-position:center!important;background-repeat:no-repeat!important;background-color:var(--surf2);border:1px solid var(--bd)}.player-head{display:flex;align-items:center;gap:14px;margin-top:-42px;padding:0 12px;position:relative}.player-pfp{width:96px;height:96px;border:5px solid var(--surf);border-radius:28px;overflow:hidden;background:var(--surf);flex:none}.player-pfp .av{width:100%!important;height:100%!important;border-radius:22px!important}.player-pfp .av img{width:100%;height:100%;object-fit:cover}.player-identity{min-width:0;padding-top:35px}.player-bio{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55;padding:0 10px}.player-meta{padding:0 2px}.player-meta .card{padding:11px}.player-extra{display:flex;gap:8px;flex-wrap:wrap;padding:0 8px;color:var(--mut);font-size:12px}.player-extra span{background:var(--surf2);padding:5px 9px;border-radius:99px}.player-actions{display:flex;gap:8px}.player-actions .btn{margin:0;flex:1}.player-actions button:disabled{opacity:.65;cursor:default}
 .brandmark{width:104px;height:104px;object-fit:cover;border-radius:28px;box-shadow:0 12px 45px #a78bfa33;margin-bottom:14px}
 .wordmark{font-size:27px;letter-spacing:.38em}.authmark{width:82px;height:82px;margin:0 auto 10px;display:block}
 #splash .sub{font-size:13px;letter-spacing:.04em}
 .profile-hero{border:1px solid var(--bd);background:var(--surf);border-radius:24px;overflow:hidden;margin-bottom:14px}
-.profile-cover{height:158px;position:relative;background:linear-gradient(125deg,#2b174c,#7c3aed 52%,#d946ef);background-size:cover;background-position:center}
+.profile-cover{height:158px;position:relative;background:linear-gradient(125deg,#2b174c,#7c3aed 52%,#d946ef);background-size:cover;background-position:center;background-repeat:no-repeat}
 .profile-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,#09081099)}
 .profile-cover .cover-label{position:absolute;right:12px;top:12px;z-index:1;background:#09081099;border:1px solid #ffffff30;border-radius:99px;padding:6px 10px;font-size:11px;color:#fff}
 .profile-main{padding:0 17px 18px}.profile-avatar{width:94px;height:94px;border-radius:25px;border:5px solid var(--surf);margin-top:-49px;position:relative;z-index:2;background:var(--surf);overflow:hidden}
-.profile-avatar .av{width:100%!important;height:100%!important;border-radius:19px!important;font-size:30px!important}
+.profile-avatar .av{width:100%!important;height:100%!important;border-radius:19px!important;font-size:30px!important}.profile-avatar .av img{width:100%;height:100%;object-fit:cover;border-radius:19px}.profile-cover{background-color:var(--surf2)}
 .profile-name{font-size:25px;font-weight:800;letter-spacing:-.5px;margin-top:8px;overflow-wrap:anywhere}
 .profile-handle{font-size:13px;color:var(--mut);margin-top:2px}.profile-pills{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
 .profile-pill{background:var(--surf2);border:1px solid var(--bd);border-radius:99px;padding:6px 10px;font-size:11px;color:var(--tx)}
@@ -124,7 +125,7 @@ let servers=[],curS=null;
 let nomute=localStorage.getItem("nm")==="1";
 function toast(t){const d=document.createElement("div");d.className="toast";d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2600)}
 function isOnline(p){return !!(p&&p.is_online&&(!p.last_seen||Date.now()-new Date(p.last_seen).getTime()<90000));}
-function av(p,s){return `<div class="av" ${s?`style="width:${s}px;height:${s}px;font-size:${s/3}px`:""}>${p.avatar_url?`<img src="${E(p.avatar_url)}">`:E((p.display_name||p.username||"?")[0].toUpperCase())}${isOnline(p)?"<i></i>":""}</div>`}
+function av(p,s){const fallback=E((p.display_name||p.username||"?")[0].toUpperCase());return `<div class="av" ${s?`style="width:${s}px;height:${s}px;font-size:${s/3}px"`:""}>${p.avatar_url?`<img src="${E(p.avatar_url)}" alt="${E(p.username||"Player")}" loading="lazy" onerror="this.remove();this.parentElement.insertAdjacentText('afterbegin','${fallback}')">`:fallback}${isOnline(p)?"<i></i>":""}</div>`}
 function row(p,sub,right=""){P[p.id]=p;return `<div class="row" data-id="${p.id}">${av(p)}<div class="grow"><div class="nm">${E(p.display_name||p.username)}</div><div class="mt">${sub}</div></div>${right}</div>`}
 function show(id){["#splash","#auth","#main"].forEach(s=>$(s).classList.toggle("hide",s!==id))}
 
@@ -220,15 +221,34 @@ async function fr(){
   const r=t.closest(".row");if(r)profSheet(P[r.dataset.id])}}
 
 function sheet(html,bind){const s=$("#sheet");s.innerHTML=`<div>${html}</div>`;s.classList.remove("hide");s.onclick=e=>{if(e.target===s)s.classList.add("hide")};bind&&bind(s)}
-function profSheet(p){
- const isF=friends.has(p.id);
- sheet(`<div style="height:72px;border-radius:16px;margin:0 0 -28px;${bnS(p.banner_url)}"></div><div class="row" style="cursor:default;position:relative">${av(p,64)}<div class="grow"><div class="nm">${E(p.display_name)}</div><div class="mt">@${E(p.username)}${p.pronouns?" • "+E(p.pronouns):""}${p.country?" · "+E(p.country):""}</div></div></div><p class="mt" style="white-space:normal;padding:0 10px 8px">${E(p.bio||"")} Joined ${new Date(p.created_at).toLocaleDateString()}</p>
-  <button data-x="dm">Message</button><button data-x="fr">${isF?"Friends":sent.has(p.id)?"Request sent":"Add friend"}</button><button data-x="bl">Block</button><button data-x="rp">Report user</button>`,
- s=>s.onclick=async e=>{const x=e.target.dataset.x;if(e.target===s)return s.classList.add("hide");if(!x)return;s.classList.add("hide");
+async function profSheet(p){
+ const {data:full,error}=await sb.from("profiles").select(PF).eq("id",p.id).maybeSingle();
+ if(error)console.warn("VEYRA profile detail:",error.message);
+ p={...p,...(full||{})};P[p.id]=p;
+ const isF=friends.has(p.id),requestSent=sent.has(p.id);
+ let friendSince="Not friends yet";
+ if(isF){
+   const {data:rel}=await sb.from("friendships").select("created_at").or(`and(user_a.eq.${me.id},user_b.eq.${p.id}),and(user_a.eq.${p.id},user_b.eq.${me.id})`).maybeSingle();
+   friendSince=rel?.created_at?new Date(rel.created_at).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"Friends";
+ }
+ const memberSince=p.created_at?new Date(p.created_at).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"}):"—";
+ sheet(`<div class="player-profile">
+  <div class="player-banner" style="${bnS(p.banner_url)}"></div>
+  <div class="player-head"><div class="player-pfp">${av(p,86)}</div><div class="player-identity"><div class="nm" style="font-size:21px">${E(p.display_name||p.username||"Player")}</div><div class="mt" style="font-size:14px">@${E(p.username||"unknown")}</div><div class="mt">${isOnline(p)?'<span style="color:var(--ok)">● Online</span>':'Offline'}</div></div></div>
+  ${p.bio?`<p class="player-bio">${lk(E(p.bio))}</p>`:''}
+  <div class="profile-info player-meta"><div class="card"><div class="mt">MEMBER SINCE</div><strong>${memberSince}</strong></div><div class="card"><div class="mt">FRIEND SINCE</div><strong>${E(friendSince)}</strong></div></div>
+  <div class="player-extra">${p.pronouns?`<span>${E(p.pronouns)}</span>`:''}${p.country?`<span>⌖ ${E(p.country)}</span>`:''}${p.language?`<span>${E(p.language.toUpperCase())}</span>`:''}</div>
+  <div class="player-actions"><button class="btn" data-x="fr" ${isF||requestSent?'disabled':''}>${isF?'✓ Friends':requestSent?'Request sent':'＋ Add friend'}</button><button class="btn g" data-x="dm">Message</button></div>
+  <button class="link" data-x="bl">Block player</button><button class="link" data-x="rp">Report player</button>
+ </div>`,
+ async sh=>{sh.onclick=async e=>{const x=e.target.dataset.x;if(e.target===sh)return sh.classList.add("hide");if(!x)return;
+  if(x==="fr"&&!isF&&!requestSent){const r=await sb.from("friend_requests").insert({from_user:me.id,to_user:p.id});if(r.error)toast(r.error.code==="23505"?"Friend request already sent":r.error.message);else toast("Friend request sent");await loadRel();return profSheet(p)}
+  sh.classList.add("hide");
   if(x==="dm"){const r=await sb.rpc("start_dm",{other:p.id});if(r.error)return toast(r.error.message);openChat(r.data,p)}
-  if(x==="fr"&&!isF&&!sent.has(p.id)){const r=await sb.from("friend_requests").insert({from_user:me.id,to_user:p.id});toast(r.error?(r.error.code==="23505"?"Already requested":r.error.message):"Friend request sent");await loadRel()}
-  if(x==="bl"&&confirm("Block "+p.username+"?")){await sb.rpc("block_user",{target:p.id});await loadRel();toast("Blocked");go(tab)}
-  if(x==="rp"){const w=prompt("Why are you reporting this user?");if(w&&w.trim().length>=3){const r=await sb.from("reports").insert({reporter_id:me.id,reported_user:p.id,reason:w.trim()});toast(r.error?r.error.message:"Report sent")}}})}
+  if(x==="bl"&&confirm("Block "+p.username+"?")){const r=await sb.rpc("block_user",{target:p.id});if(r.error)return toast(r.error.message);await loadRel();toast("Blocked");go(tab)}
+  if(x==="rp"){const w=prompt("Why are you reporting this user?");if(w&&w.trim().length>=3){const r=await sb.from("reports").insert({reporter_id:me.id,reported_user:p.id,reason:w.trim()});toast(r.error?r.error.message:"Report sent")}}
+ }});
+}
 
 const TL={friends:"Friends",family:"Family",community:"Community",global:"Global"};
 const lk=h=>h.replace(/(https?:\/\/[^\s<]+)/g,u=>`<a href="${u}" target="_blank" rel="noopener noreferrer" style="color:inherit;text-decoration:underline">${u}</a>`);
@@ -243,10 +263,10 @@ function signout(){$("#settings").classList.add("hide");$("#edit").classList.add
 async function pr(){
   $("#pback").onclick=()=>go(prev);setNavAv();
   const joined=new Date(me.created_at).toLocaleDateString(undefined,{year:"numeric",month:"short",day:"numeric"});
-  const ownServers=servers.length?servers.map(s=>`<div class="server-tile" data-profile-server="${s.id}"><div class="sv">${sIcon(s)}</div><div class="grow"><div class="nm">${E(s.name)}</div><div class="mt">${TL[s.type]||"Server"} · ${s.role==="owner"?"Owner":s.role==="admin"?"Admin":"Member"}</div></div><span class="mt">›</span></div>`).join(""):'<div class="card"><p class="empty" style="padding:15px">You haven’t joined any servers yet. Create one for friends, family or your community.</p></div>';
+  const ownServers=servers.length?servers.map(s=>`<div class="server-tile" data-profile-server="${s.id}"><div class="sv">${sIcon(s)}</div><div class="grow"><div class="nm">${E(s.name)}</div><div class="mt">${TL[s.type]||"Server"} · ${s.role==="owner"?"Owner":s.role==="admin"?"Admin":"Member"}</div></div><span class="mt">›</span></div>`).join(""):'<div class="card"><p class="empty" style="padding:15px">You haven’t joined any servers yet. Find a community server in Discover and join with an invite.</p></div>';
   $("#list").innerHTML=`
    <section class="profile-hero">
-    <div class="profile-cover" style="${bnS(me.banner_url)}"><span class="cover-label">✦ VEYRA PROFILE</span></div>
+    <div class="profile-cover" id="covr" style="${bnS(me.banner_url)};cursor:pointer"><span class="cover-label">${me.banner_url?"✦ VEYRA PROFILE":"＋ Add banner"}</span></div>
     <div class="profile-main">
      <div class="profile-avatar">${av(me,84)}</div>
      <div class="profile-name">${E(me.display_name||me.username)}</div>
@@ -258,11 +278,10 @@ async function pr(){
    </section>
    <div class="profile-section-title">Your details</div>
    <div class="profile-info"><div class="card"><div class="mt">MEMBER SINCE</div><strong>${joined}</strong></div><div class="card"><div class="mt">LANGUAGE</div><strong>${E((me.language||"en").toUpperCase())}</strong></div><div class="card"><div class="mt">FRIENDS</div><strong>${friends.size}</strong></div><div class="card"><div class="mt">YOUR SERVERS</div><strong>${servers.length}</strong></div></div>
-   <div class="profile-section-title">Your servers <button class="link" id="newprofile">＋ Create</button></div>
+   <div class="profile-section-title">Your servers</div>
    ${ownServers}
    <button class="btn g" id="lo" style="color:#f87171;margin-top:8px">Sign out</button>`;
-  $("#edb").onclick=editProfile;$("#setb").onclick=settings;$("#lo").onclick=signout;
-  $("#newprofile").onclick=newServer;
+  $("#edb").onclick=editProfile;$("#covr").onclick=editProfile;$("#setb").onclick=settings;$("#lo").onclick=signout;
   $("#list").querySelectorAll("[data-profile-server]").forEach(el=>el.onclick=()=>openServer(el.dataset.profileServer));
 }
 
@@ -277,8 +296,8 @@ function editProfile(){const d={avatar_url:me.avatar_url,banner_url:me.banner_ur
  <div class="mt" style="margin:4px">Country</div><input id="ec" value="${E(me.country||"")}">
  <div class="mt" style="margin:4px">Language</div><select id="el">${LANGS}</select>`;
  $("#el").value=me.language||"en";pv();
- $("#fb").onchange=async e=>{const u=await upImg(e.target.files[0],"banner");if(u){d.banner_url=u;pv()}};
- $("#fa").onchange=async e=>{const u=await upImg(e.target.files[0],"avatar");if(u){d.avatar_url=u;pv()}};
+ $("#fb").onchange=async e=>{const u=await upImg(e.target.files[0],"banner");if(u){d.banner_url=u;pv();toast("Banner uploaded. Tap Save to keep it.")}};
+ $("#fa").onchange=async e=>{const u=await upImg(e.target.files[0],"avatar");if(u){d.avatar_url=u;pv();toast("Photo uploaded. Tap Save to keep it.")}};
  $("#ex").onclick=()=>$("#edit").classList.add("hide");
  $("#esave").onclick=async()=>{const u={display_name:$("#en").value.trim()||me.username,pronouns:$("#ep").value.trim(),bio:$("#eb").value,country:$("#ec").value.trim(),language:$("#el").value,avatar_url:d.avatar_url,banner_url:d.banner_url};
   const r=await sb.from("profiles").update(u).eq("id",me.id);if(r.error)return toast(r.error.message);Object.assign(me,u);$("#edit").classList.add("hide");toast("Profile saved");pr()}}
@@ -300,20 +319,8 @@ async function settings(){
 async function loadServers(){const {data}=await sb.from("server_members").select("role,servers(id,name,icon_url,type,owner_id,invite_code)").eq("user_id",me.id);
  servers=(data||[]).filter(x=>x.servers).map(x=>({...x.servers,role:x.role}))}
 function renderStrip(){const e=$("#srv");if(!e)return;
- e.innerHTML=servers.map(s=>`<button class="sv" data-s="${s.id}" title="${E(s.name)}">${sIcon(s)}</button>`).join("")+`<button class="sv add" data-s="new" aria-label="Create or join a server">+</button>`;
- e.onclick=ev=>{const b=ev.target.closest(".sv");if(!b)return;b.dataset.s==="new"?newServer():openServer(b.dataset.s)}}
-function newServer(){let ty="friends";const em={friends:"👥",family:"🏠",community:"🌟",global:"🌍"};
- sheet(`<div class="nm" style="padding:6px 8px;font-size:17px">Create your server</div><div class="mt" style="padding:0 8px 8px;white-space:normal">Choose who this server is for. Invite friends with a private link whenever you’re ready.</div>
- <div style="display:flex;flex-wrap:wrap;gap:8px;padding:0 4px 10px">${Object.keys(TL).map(k=>`<button class="tp ${k===ty?"on":""}" data-ty="${k}" style="padding:8px 14px;text-align:center">${em[k]} ${TL[k]}</button>`).join("")}</div>
- <input id="sn" placeholder="Server name" maxlength="40"><label class="link" style="display:block;margin-bottom:8px">Add a server icon (optional)<input id="si" type="file" accept="image/jpeg,image/png,image/webp" class="hide"></label>
- <button class="btn" data-x="go">Create server</button><div class="nm" style="padding:10px 8px 6px">Have an invite?</div><input id="sc" placeholder="Paste invite link or code"><button class="btn g" data-x="join">Join server</button>`,
- sh=>sh.onclick=async e=>{const t=e.target;if(t===sh)return sh.classList.add("hide");
-  if(t.dataset.ty){ty=t.dataset.ty;sh.querySelectorAll(".tp").forEach(b=>b.classList.toggle("on",b.dataset.ty===ty));return}
-  if(t.dataset.x==="go"){const name=$("#sn").value.trim();if(name.length<2)return toast("Enter a server name");t.disabled=true;
-   const icon=await upImg($("#si").files[0],"srv");const r=await sb.rpc("create_server",{sname:name,stype:ty,sicon:icon});t.disabled=false;if(r.error){console.error("VEYRA create_server:",r.error);return toast("Server creation failed: "+r.error.message)}
-   sh.classList.add("hide");await loadServers();renderStrip();toast("Server created");openServer(r.data)}
-  if(t.dataset.x==="join"){const v=$("#sc").value.trim(),c=v.includes("join=")?v.split("join=")[1].split("&")[0]:v;if(!c)return;
-   const r=await sb.rpc("join_server",{invite:c});if(r.error)return toast("Invalid invite code");sh.classList.add("hide");await loadServers();renderStrip();toast("Joined server");openServer(r.data)}})}
+ e.innerHTML=servers.map(s=>`<button class="sv" data-s="${s.id}" title="${E(s.name)}">${sIcon(s)}</button>`).join("");
+ e.onclick=ev=>{const b=ev.target.closest(".sv");if(!b)return;openServer(b.dataset.s)}}
 async function openServer(sid){
  const s=servers.find(x=>x.id===sid);if(!s)return toast("Join this server first");curS=s;
  $("#server").classList.remove("hide");$("#svic").innerHTML=`<div class="sv" style="width:38px;height:38px;border-radius:12px">${sIcon(s)}</div>`;
